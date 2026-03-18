@@ -5,7 +5,7 @@ import { App } from './App'
 
 export type AppContext = {}
 
-export const app = defineApp([
+const app = defineApp([
   render(Document, [
     route('/', ({ request }) => {
       const url = new URL(request.url)
@@ -15,3 +15,5 @@ export const app = defineApp([
     }),
   ]),
 ])
+
+export default app
