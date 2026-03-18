@@ -9,15 +9,13 @@ interface Option {
 }
 
 /**
- * Demonstrates the issue: useOptimistic + navigate() doesn't work as expected.
+ * useOptimistic + navigate() works when startTransition is async and awaits navigate().
  *
- * Expected: checkbox toggles instantly, stays toggled until server re-renders.
- * Actual: checkbox flashes (reverts immediately), then updates when server responds.
+ * Key: React 19's startTransition tracks async callbacks — the transition stays
+ * "pending" until the promise resolves, so useOptimistic holds its value.
  *
- * Root cause: navigate() calls __rsc_callServer which eventually calls
- * setRscPayload inside rwsdk's OWN startTransition (in the Content component
- * at client.js:214). Our startTransition completes synchronously, so
- * useOptimistic reverts. The actual re-render happens in a different transition.
+ * Without async/await, the transition completes synchronously and the
+ * optimistic state reverts immediately (visible as a flash).
  */
 export function CheckboxList({
   options,
@@ -43,9 +41,9 @@ export function CheckboxList({
     }
     const qs = params.toString()
 
-    startTransition(() => {
+    startTransition(async () => {
       setOptimisticIds(nextIds)
-      navigate(qs ? `/?${qs}` : '/')
+      await navigate(qs ? `/?${qs}` : '/')
     })
   }
 
